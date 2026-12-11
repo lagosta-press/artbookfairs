@@ -1,6 +1,6 @@
 # Art Book Fair Database — como colocar no ar
 
-Endereço final: **https://artbookfairs.lagosta.press**
+Endereço final: **https://artbookfairdatabase.lagosta.press**
 
 Nesta pasta:
 - `index.html` — o site inteiro, num arquivo só
@@ -33,7 +33,7 @@ Enquanto a URL não estiver colada, o formulário continua funcionando no modo "
 1. Crie um repositório novo, por exemplo `artbookfairs` (público).
 2. **Add file → Upload files**: suba `index.html` e `CNAME`. Commit.
 3. **Settings → Pages**: em "Build and deployment", Source **Deploy from a branch**, branch **main**, pasta **/ (root)**. Salve.
-4. Em **Custom domain**, confira que aparece `artbookfairs.lagosta.press` (vem do arquivo CNAME). Salve.
+4. Em **Custom domain**, confira que aparece `artbookfairdatabase.lagosta.press` (vem do arquivo CNAME). Salve.
 
 ## 3. DNS (Namecheap, como no site da Solta)
 
@@ -55,7 +55,7 @@ Enquanto a URL não estiver colada, o formulário continua funcionando no modo "
 
 Já está ligado no `index.html`, no projeto "Default project" do seu PostHog (região US). Não precisa fazer nada.
 
-O que aparece no PostHog (filtre por **$host = artbookfairs.lagosta.press**):
+O que aparece no PostHog (filtre por **$host = artbookfairdatabase.lagosta.press**):
 - **$pageview** — cada visita (painel "Web analytics" mostra visitantes, páginas, países, origem).
 - **about_opened**, **submit_opened**, **submit_sent** — quem abriu o About, o formulário e quem enviou uma feira.
 - Cliques em links (Website, Instagram, Map) entram sozinhos pelo autocapture.
