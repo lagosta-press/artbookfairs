@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Art Book Fair Database</title>
+<meta name="description" content="A collective calendar of art book fairs, zine fests and small press markets around the world. An initiative by Lagosta.Press.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Cossette+Titre:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, printed, exact — with a little life
+   IDEA: a two-page blue spread; left page is the index, right page is the cover of the fair you point at
+   PICTURE: the long list itself, plus a giant fair name on the right page
+   COLOUR+TYPE: flat blue, white and grey squares, pale ink; Fira Code light
+   LAYOUT: 1440x848 stage scaled to the window; stacked sheet on phones */
+:root{--blue:#3d72bd;--white:#fff;--grey:#d9d9d9;--ink:#f4f1e8;--u:calc(100vw / 1440)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--white)}
+body{font-family:"Fira Code",ui-monospace,Menlo,Consolas,monospace;font-weight:300;color:var(--ink);overflow-x:clip}
+a{color:inherit;text-decoration:none}a:hover,a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* PostHog visit counter — paste your Project API key (phc_…) and pick the region (see LEIA-ME.md, step 5) */
+const POSTHOG_KEY='phc_BPheaw5UJuMNDNGbrvy6KgBWWTsx3HJW5XJjXBpmrszc';
+const POSTHOG_HOST='https://us.i.posthog.com';
+if(POSTHOG_KEY){
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init(POSTHOG_KEY,{api_host:POSTHOG_HOST,persistence:'memory',person_profiles:'identified_only',capture_pageview:true,disable_session_recording:true});
+}
+const track=(ev,props)=>{try{window.posthog&&posthog.capture(ev,props)}catch(_){}};
+</script>
+</head>
+<body>
+
+<style>
+.stage{position:relative;width:100%;min-height:calc(var(--u) * 848);background:var(--blue);font-size:calc(var(--u) * 14.5);line-height:calc(var(--u) * 20);padding:calc(var(--u) * 94) calc(var(--u) * 98) calc(var(--u) * 100)}
+.sq{position:absolute;width:calc(var(--u) * 98);height:calc(var(--u) * 98)}
+.w{background:var(--white)}.g{background:var(--grey)}
+.tl{left:0;top:0;height:calc(var(--u) * 96)}.tm{left:calc(var(--u) * 592);top:0}.tr{right:0;top:0}
+.bl{left:0;bottom:0}.bm{left:calc(var(--u) * 592);bottom:0}.br{right:0;bottom:0}
+
+.list{position:relative;margin:0 0 0 calc(var(--u) * 746);padding:0;list-style:none;width:calc(var(--u) * 500)}
+.list li{position:relative;display:grid;grid-template-columns:4ch 4.6ch 5ch 3ch 14ch auto;white-space:nowrap;cursor:default;opacity:0;transition:background .12s,color .12s}
+.list li.in{opacity:1}
+.list li.gap{height:calc(var(--u) * 20);opacity:1}
+.list li.past{color:rgba(233,239,249,.42)}
+.list li.on{background:var(--ink);color:var(--blue);outline:none}
+.list li.nx::before{content:"→";position:absolute;right:100%;margin-right:1.2ch}
+.f{font-size:.85em;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.wd{color:transparent;-webkit-text-stroke:.8px #111}.list li.on .wd{-webkit-text-stroke-color:#fff}
+
+.balls{position:static}
+.ball{--r:60;position:fixed;left:0;top:0;width:calc(var(--u) * var(--r) * 2);height:calc(var(--u) * var(--r) * 2);margin:calc(var(--u) * var(--r) * -1) 0 0 calc(var(--u) * var(--r) * -1);border-radius:50%;display:grid;place-items:center;text-align:center;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform;line-height:1.25}
+.ball:active{cursor:grabbing}
+.ball span{transition:transform .2s}
+.ball:hover span{transform:scale(1.08)}
+.ball{font-family:"Cossette Titre",serif;font-weight:400;mix-blend-mode:difference}
+.b1{--r:108;mix-blend-mode:difference;background:var(--white);color:var(--blue);font-size:calc(var(--u) * 30);line-height:1.02}
+.b2{--r:48;font-size:calc(var(--u) * 21);background:var(--c,var(--grey));color:var(--t,var(--blue));border-radius:0;clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%);padding-top:calc(var(--u) * 8);transition:background .3s,color .3s}
+.b3{--r:72;font-size:calc(var(--u) * 26);background:var(--c,var(--ink));color:var(--t,var(--blue));border-radius:0;clip-path:polygon(50.0% 0.0%,60.9% 9.4%,75.0% 6.7%,79.7% 20.3%,93.3% 25.0%,90.6% 39.1%,100.0% 50.0%,90.6% 60.9%,93.3% 75.0%,79.7% 79.7%,75.0% 93.3%,60.9% 90.6%,50.0% 100.0%,39.1% 90.6%,25.0% 93.3%,20.3% 79.7%,6.7% 75.0%,9.4% 60.9%,0.0% 50.0%,9.4% 39.1%,6.7% 25.0%,20.3% 20.3%,25.0% 6.7%,39.1% 9.4%);transition:background .3s,color .3s}
+.b3:hover,.b3:focus-visible{text-decoration:none}
+.ball:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+/* risograph: uneven ink coverage */
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.16 0 0 0 0 0.35 2.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");background-size:600px;opacity:.55}
+
+.pv{position:fixed;left:calc(var(--u) * 98);top:calc(var(--u) * 94);width:calc(var(--u) * 604)}
+.pill{--c:var(--ink);--t:var(--blue);display:inline-block;background:var(--c);color:var(--t);padding:calc(var(--u) * 6) calc(var(--u) * 16);white-space:nowrap;font-family:"Cossette Titre",serif;font-weight:400;font-size:calc(var(--u) * 19);line-height:1.2;transition:background .25s,color .25s}
+.pill:empty{display:none}
+a.pill:hover,a.pill:focus-visible{text-decoration:none;filter:brightness(.9)}
+.p1{border-radius:999px}
+.p2{border-radius:0}
+.p3{padding-inline:calc(var(--u) * 24);clip-path:polygon(calc(var(--u) * 13) 0,calc(100% - calc(var(--u) * 13)) 0,100% 50%,calc(100% - calc(var(--u) * 13)) 100%,calc(var(--u) * 13) 100%,0 50%)}
+.info{display:grid;gap:calc(var(--u) * 10);justify-items:start}
+.txt{margin:calc(var(--u) * 26) 0 0;max-width:44ch}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u) * 10) calc(var(--u) * 16);margin-top:calc(var(--u) * 28)}
+.links a{font-family:"Cossette Titre",serif;font-weight:400;font-size:calc(var(--u) * 21);text-decoration:none}
+.links a:hover,.links a:focus-visible{text-decoration:none;opacity:.55}
+.sep{--c:var(--ink);display:inline-block;width:calc(var(--u) * 12);height:calc(var(--u) * 12);background:var(--c)}
+.sep.s1{border-radius:50%}.sep.s3{transform:rotate(45deg) scale(.86)}
+.pills{display:flex;flex-wrap:wrap;gap:calc(var(--u) * 8)}
+.pv h2{position:relative;margin:0 0 calc(var(--u) * 24);font-family:"Cossette Titre",serif;font-weight:700;font-size:calc(var(--u) * 96);line-height:.98;letter-spacing:0;text-transform:uppercase;overflow-wrap:anywhere}
+
+@media (max-width:820px){
+  .stage{min-height:0;display:flex;flex-direction:column;padding:56px 20px 60px;font-size:13px;line-height:19px}
+  .sq{width:36px;height:36px}.tl{height:36px}.tm,.bm{display:none}
+  .side,.credit,.pv{position:static;width:auto}
+  .balls{position:static;order:-2;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:16px;overflow:visible}
+  .ball{position:relative;margin:0;transform:none!important;cursor:default}
+  .b1{width:132px;height:132px;font-size:20px}.b2{width:64px;height:64px;font-size:15px}.b3{width:92px;height:92px;font-size:18px;cursor:pointer}.links a{font-size:17px}
+  .pv{order:-1;background:var(--blue);padding:10px 0 16px;margin-bottom:12px;border-bottom:1px solid rgba(233,239,249,.4)}
+  .pill{padding:4px 12px;font-size:16px}.p3{padding-inline:18px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}.pills{gap:6px}.info{gap:6px}.pv h2{font-size:clamp(44px,13vw,64px);line-height:1;letter-spacing:0;margin:10px 0 14px}.txt{margin-top:14px}.links{gap:8px 12px;margin-top:16px}.links a{font-size:17px}.sep{width:10px;height:10px}
+  .list{width:auto;margin-left:0;overflow-x:auto;padding-left:2.4ch}
+  .list li.gap{height:19px}
+  .credit{margin-top:32px}
+}
+</style>
+<main class="stage" aria-label="Art Book Fair Calendar">
+
+  <header class="mh" aria-label="Art Book Fair Database"><span class="mhl">Art Book Fair Database</span><nav><a href="#" id="mhA">About</a><a href="#" id="mhS">Submit</a></nav></header>
+  <ul class="list" id="list" aria-label="Fairs, one line per day"></ul>
+
+  <section class="pv" id="pv" aria-live="polite">
+    <h2 id="pvName"></h2>
+    <div class="info"><div class="pills"><a class="pill" id="pvWhere" href="#"></a><a class="pill" id="pvWhen" href="#"></a><span class="pill" id="pvCd"></span></div></div>
+    <p class="txt" id="pvTxt"></p>
+    <nav class="links" id="pvLinks" aria-label="Fair links"></nav>
+  </section>
+
+  <style>
+  /* Submit: text-based form over the whole site, same model as About */
+  .sub{position:fixed;inset:0;z-index:50;background:rgba(255,255,255,.96);overflow:auto;padding:calc(var(--u) * 70) calc(var(--u) * 98) calc(var(--u) * 90);color:#111}
+  .sub[hidden]{display:none}
+  .sub .in{max-width:calc(var(--u) * 1244);animation:abIn .7s cubic-bezier(.2,.8,.2,1) both}
+  .sub h2{margin:0;font-family:"Cossette Titre",serif;font-weight:700;text-transform:uppercase;font-size:calc(var(--u) * 116);line-height:.95}
+  .sub .x{position:fixed;right:calc(var(--u) * 40);top:calc(var(--u) * 24);width:60px;height:60px;border:0;background:none;font:inherit;font-size:40px;line-height:1;cursor:pointer;color:#111;z-index:2}
+  .mad{margin:calc(var(--u) * 34) 0 0;font-family:"Cossette Titre",serif;font-weight:400;font-size:calc(var(--u) * 44);line-height:1.55;max-width:28em}
+  .mad input,.mad textarea{font:inherit;color:#111;background:transparent;border:0;border-bottom:1px solid #111;border-radius:0;padding:0 .1em;margin:0 .1em;vertical-align:baseline;max-width:100%}
+  .mad input:focus,.mad textarea:focus{outline:none;border-bottom-width:2px}
+  .mad input::placeholder,.mad textarea::placeholder{color:transparent;-webkit-text-stroke:.8px #111;opacity:.55}
+  .mad input[type=date]{width:6.2em}
+  .mad textarea{display:block;width:100%;resize:vertical;line-height:1.3;margin:.2em 0 .3em}
+  .send{margin-top:calc(var(--u) * 34);display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-family:"Cossette Titre",serif;font-size:calc(var(--u) * 26)}
+  .send button.pill{border:0;cursor:pointer;font-size:calc(var(--u) * 40);padding:calc(var(--u) * 12) calc(var(--u) * 40);min-height:48px}
+  .send .p3{padding-inline:calc(var(--u) * 52)}
+  .msg{margin-top:calc(var(--u) * 24);max-width:40em;font-family:"Cossette Titre",serif;font-size:calc(var(--u) * 30);line-height:1.2}
+  .msg pre{white-space:pre-wrap;font:inherit;font-size:.7em;border-top:1px solid #111;padding-top:10px}
+  .rev{margin-top:calc(var(--u) * 60);border-top:1px solid #111;padding-top:12px;font-size:15px}
+  .rev h3{margin:0 0 8px;font-family:"Cossette Titre",serif;font-weight:400;font-size:calc(var(--u) * 28)}
+  .rev ul{margin:0;padding:0}.rev li{list-style:none;padding:8px 0;border-bottom:1px solid rgba(17,17,17,.2)}.rev small{opacity:.6}
+  @media(max-width:820px){.sub{padding:72px 20px 56px}.sub h2{font-size:46px}.mad{font-size:22px}.send{font-size:16px}.send button.pill{font-size:22px;padding:10px 26px}.msg{font-size:18px}.sub .x{right:10px;top:6px}}
+  </style>
+  <section class="sub" id="sub" hidden role="dialog" aria-modal="true" aria-labelledby="subT">
+    <button class="x" type="button" id="subX" aria-label="Close">×</button>
+    <div class="in">
+    <h2 id="subT">Submit a fair</h2>
+    <form id="subF" novalidate>
+      <p class="mad">Our fair is called <input name="name" required autocomplete="off" placeholder="event name" size="16" aria-label="Event name">. It happens in <input name="city" required placeholder="city" size="9" aria-label="City">, <input name="country" required placeholder="country" size="9" aria-label="Country">, from <input name="start" type="date" required aria-label="First day"> to <input name="end" type="date" aria-label="Last day">, right here: <input name="map" type="url" inputmode="url" placeholder="Google Maps link" size="17" aria-label="Venue, Google Maps link">. The official site is <input name="website" type="url" inputmode="url" placeholder="https://" size="16" aria-label="Official link"> and you can follow us at <input name="social" placeholder="@social, if any" size="13" aria-label="Social media">. In a few words:
+      <textarea name="about" rows="2" maxlength="600" placeholder="what makes it special" aria-label="About"></textarea>
+      Reach us at <input name="contact" type="email" inputmode="email" required placeholder="e-mail" size="16" aria-label="Contact e-mail">.</p>
+      <div class="send"><button class="pill" id="subB" type="submit">Send it</button><span id="subS" aria-live="polite"></span></div>
+    </form>
+    <div class="msg" id="subM" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="balls" id="balls">
+    <div class="ball b1" role="heading" aria-level="1"><span>ART BOOK<br>FAIR<br>DATABASE</span></div>
+    <a class="ball b2" href="#"><svg class="ol" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,0 100,38 81,100 19,100 0,38" fill="none" stroke="#111" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><span>About</span></a>
+    <a class="ball b3" href="#"><svg class="ol" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.9,9.4 75.0,6.7 79.7,20.3 93.3,25.0 90.6,39.1 100.0,50.0 90.6,60.9 93.3,75.0 79.7,79.7 75.0,93.3 60.9,90.6 50.0,100.0 39.1,90.6 25.0,93.3 20.3,79.7 6.7,75.0 9.4,60.9 0.0,50.0 9.4,39.1 6.7,25.0 20.3,20.3 25.0,6.7 39.1,9.4" fill="none" stroke="#111" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><span>Submit</span></a>
+  </div>
+
+</main>
+
+<style>
+/* inverted test: white paper, deep blue ink; title ball takes a random riso colour */
+:root{--blue:#ffffff;--ink:#111111}
+.stage::before{display:none}
+.list li.past{color:rgba(17,17,17,.35)}
+.b1{background:var(--c,#ffe800);color:var(--t,#111);mix-blend-mode:difference}
+</style>
+<style>
+.links a{color:transparent;-webkit-text-stroke:.8px #111;paint-order:stroke}
+.links a:hover,.links a:focus-visible{color:#111;opacity:1}
+</style>
+<style>
+/* list set in the site's typeface, tall rows */
+.list{font-family:"Cossette Titre",serif;font-weight:400;font-size:calc(var(--u) * 19);margin-left:calc(var(--u) * 720);width:calc(var(--u) * 622)}
+.list li{grid-template-columns:1.7em 2.3em 2.5em 1.5em 6.6em minmax(0,1fr);align-items:center;min-height:calc(var(--u) * 46);line-height:1.1;border-top:1px solid rgba(17,17,17,.14)}
+.list li>span{overflow:hidden;text-overflow:ellipsis}
+.list li.gap{height:calc(var(--u) * 34);min-height:0;border-top:0}
+.list li.gap+li{border-top-color:#111}
+@media(max-width:820px){.list{font-size:16px;width:auto;margin-left:0}.list li{min-height:34px}.list li.gap{height:22px}}
+</style>
+<style>
+/* reading line */
+@media(min-width:821px){html{scroll-snap-type:y proximity}.list li[data-i]{scroll-snap-align:start;scroll-margin-top:calc(var(--u) * 94)}.list{padding-bottom:calc(100vh - var(--u) * 140)}}
+</style>
+<style>
+/* highlight: random riso ink, random left end; dotted rules inside one event, solid between events */
+.list li.same{border-top-color:transparent}
+</style>
+<style>
+.list li.nx::before{content:none}
+</style>
+<style>
+.list li[data-i]{border-top-color:transparent}
+.list li.gap+li[data-i]{border-top:1px solid #111}
+</style>
+<style>
+.pv .txt{font-family:"Cossette Titre",serif;font-weight:400;font-size:calc(var(--u) * 19);line-height:1.2}
+@media(max-width:820px){.pv .txt{font-size:16px}}
+</style>
+<style>
+/* About and Submit turn to outline on hover, like the text links */
+.ball .ol{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:none;pointer-events:none}
+.ball span{position:relative}
+.b2:hover,.b3:hover,.b2:focus-visible,.b3:focus-visible{background:transparent!important;clip-path:none!important;mix-blend-mode:normal!important}
+.b2:hover .ol,.b3:hover .ol,.b2:focus-visible .ol,.b3:focus-visible .ol{display:block}
+.b2:hover span,.b3:hover span,.b2:focus-visible span,.b3:focus-visible span{color:transparent!important;-webkit-text-stroke:1px #111;transform:none}
+</style>
+<style>
+/* About: giant text over the whole site */
+.about{position:fixed;inset:0;z-index:50;background:rgba(255,255,255,.94);overflow:auto;padding:calc(var(--u) * 70) calc(var(--u) * 98) calc(var(--u) * 90);cursor:pointer}
+.about[hidden]{display:none}
+.about .in{max-width:calc(var(--u) * 1244);animation:abIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes abIn{from{opacity:0;transform:translateY(calc(var(--u) * 160)) scale(1.06)}to{opacity:1;transform:none}}
+.about h2{margin:0;font-family:"Cossette Titre",serif;font-weight:700;text-transform:uppercase;font-size:calc(var(--u) * 116);line-height:.95;color:#111}
+.about p{margin:calc(var(--u) * 34) 0 0;font-family:"Cossette Titre",serif;font-weight:400;font-size:calc(var(--u) * 44);line-height:1.12;max-width:26em;color:#111}
+.about a.mail{display:inline-block;margin-top:calc(var(--u) * 40);font-family:"Cossette Titre",serif;font-weight:700;font-size:calc(var(--u) * 92);line-height:1;color:transparent;-webkit-text-stroke:1px #111;text-decoration:none;cursor:pointer}
+.about a.mail:hover,.about a.mail:focus-visible{color:#111}
+.about .x{position:fixed;right:calc(var(--u) * 40);top:calc(var(--u) * 24);width:60px;height:60px;border:0;background:none;font:inherit;font-size:40px;line-height:1;cursor:pointer;color:#111}
+@media(max-width:820px){.about{padding:72px 20px 56px}.about h2{font-size:46px}.about p{font-size:22px}.about a.mail{font-size:34px}.about .x{right:10px;top:6px}}
+</style>
+<div class="about" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="abT">
+  <button class="x" type="button" id="abX" aria-label="Close">×</button>
+  <div class="in">
+    <h2 id="abT">Art Book Fair Database is an initiative by Lagosta.Press</h2>
+    <p>A collective, always-in-progress map of the art book fairs, zine fests and small press markets of the world. Built together, by and for the people who make and sell printed things, to help our scene get organised: plan the year, find each other, share tables.</p>
+    <p>Missing a fair? Spotted a wrong date? Tell us.</p>
+    <a class="mail" href="mailto:hello@lagosta.press">hello@lagosta.press</a>
+  </div>
+</div>
+<script>
+/* Paste the Google Apps Script web app URL here (see LEIA-ME.md, step 1) */
+const SHEET_URL='';
+</script>
+<style>
+/* mobile: simple header instead of the balls, no cover, one website link per row */
+.mh,.list .rl{display:none}
+@media(max-width:820px){
+  .balls,.pv{display:none!important}
+  .stage{padding-top:0}
+  .mh{display:flex;order:-5;position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 -40px 0 #fff;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 0 12px;margin-bottom:8px;border-bottom:1px solid #111;font-family:"Cossette Titre",serif}
+  .mhl{font-weight:700;text-transform:uppercase;font-size:18px;line-height:1}
+  .mh nav{display:flex;gap:14px;white-space:nowrap}
+  .mh nav a{font-size:18px;color:transparent;-webkit-text-stroke:.8px #111;text-decoration:none}
+  .mh nav a:hover,.mh nav a:focus-visible{color:#111}
+  .list{overflow:visible;padding-left:0}
+  .list li[data-i]{grid-template-columns:2em 2.6em 2.8em 1.6em minmax(0,1fr) auto;grid-template-areas:"d m w f c c" "n n n n n l";row-gap:2px;padding:8px 0}
+  .list li[data-i]>span:nth-child(1){grid-area:d}.list li[data-i]>span:nth-child(2){grid-area:m}.list li[data-i]>span:nth-child(3){grid-area:w}.list li[data-i]>span:nth-child(4){grid-area:f}.list li[data-i]>span:nth-child(5){grid-area:c}
+  .list li[data-i]>span:nth-child(6){grid-area:n;font-weight:700;white-space:normal}
+  .list .rl{display:block;grid-area:l;justify-self:end;align-self:end;white-space:nowrap;color:transparent;-webkit-text-stroke:.8px #111;text-decoration:none;margin-left:10px}
+  .list li.on .rl{-webkit-text-stroke-color:#fff}
+}
+</style>
+<style>
+/* one row per run of days */
+.list li[data-i]{grid-template-columns:6.2em 2.3em 3.9em 1.5em 6.2em minmax(0,1fr)}
+.list li[data-i]>.dd{white-space:normal;line-height:1.15;padding:.25em 0}
+@media(max-width:820px){.list li[data-i]{grid-template-columns:5.6em 2.6em 3.9em 1.6em minmax(0,1fr) auto}.list li[data-i]>.dd{padding-right:.6em}}
+</style>
+<style>
+/* mobile rows: date, place, flag and city on one line; fair name; website link; all centred */
+@media(max-width:820px){
+  .list li[data-i]{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.45em;row-gap:3px;text-align:center;padding:12px 0;min-height:0}
+  .list li[data-i]>span{grid-area:auto!important;flex:0 0 auto;overflow:visible}
+  .list li[data-i]>.dd{padding:0!important;white-space:normal}
+  .list li[data-i]>span:nth-child(6){flex:0 0 100%;padding:0}
+  .list .rl{flex:0 0 100%;margin:2px 0 0;text-align:center}
+}
+</style>
+<script>
+{
+const Y=2027;
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const CN={US:'United States',DE:'Germany',NO:'Norway',TR:'Türkiye',FR:'France',AT:'Austria',SCO:'Scotland',TH:'Thailand',BR:'Brazil',JP:'Japan',MX:'Mexico',ES:'Spain',GB:'United Kingdom',AU:'Australia',PT:'Portugal',CH:'Switzerland',NL:'Netherlands',GR:'Greece',SG:'Singapore',KR:'South Korea',TW:'Taiwan',CA:'Canada',EG:'Egypt'};
+const F=new Proxy({SCO:'🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'},{get:(o,k)=>o[k]||(typeof k==='string'&&/^[A-Z]{2}$/.test(k)?String.fromCodePoint(...[...k].map(c=>0x1F1A5+c.charCodeAt(0))):undefined)});
+const E=[
+ [21,'Jan','JP','Tokyo','Tokyo Art Book Fair'],
+ [22,'Jan','JP','Tokyo','Tokyo Art Book Fair'],
+ [23,'Jan','JP','Tokyo','Tokyo Art Book Fair'],
+ [24,'Jan','JP','Tokyo','Tokyo Art Book Fair'],
+ [29,'Jan','JP','Tokyo','Tokyo Art Book Fair'],
+ [30,'Jan','JP','Tokyo','Tokyo Art Book Fair'],
+ [31,'Jan','JP','Tokyo','Tokyo Art Book Fair'],
+ [null,'Jan','MX','Mexico City','Index Art Book Fair'],
+ [4,'Feb','US','Miami','Tropic Bound'],
+ [5,'Feb','US','Miami','Tropic Bound'],
+ [6,'Feb','US','Miami','Tropic Bound'],
+ [7,'Feb','US','Miami','Tropic Bound'],
+ [null,'Mar','ES','Madrid','ArtsLibris ARCOmadrid'],
+ [null,'Mar','DE','Leipzig',"It's a Book"],
+ [2,'Apr','US','Los Angeles','LA Art Book Fair'],
+ [3,'Apr','US','Los Angeles','LA Art Book Fair'],
+ [4,'Apr','US','Los Angeles','LA Art Book Fair'],
+ [null,'Apr','NO','Bergen','Bergen Art Book Fair'],
+ [null,'Apr','US','Milwaukee','Milwaukee Zine Fest'],
+ [null,'Apr','ES','Madrid','Libros Mutantes'],
+ [null,'May','GB','London','Offprint London'],
+ [null,'May','AU','Melbourne','Melbourne Art Book Fair'],
+ [null,'May','PT','Lisbon','ArtsLibris ARCOlisboa'],
+ [null,'May','US','Seattle','Seattle Art Book Fair'],
+ [null,'May','TR','Istanbul','border_less Artbook Days'],
+ [null,'May','AT','Vienna','Fanzineist Vienna'],
+ [null,'Jun','FR','Paris','Paris Ass Book Fair'],
+ [null,'Jun','DE','Berlin','Miss Read'],
+ [null,'Jun','CH','Basel','I Never Read'],
+ [null,'Jul','US','San Francisco','SF Art Book Fair'],
+ [null,'Jul','MX','Mexico City','Hardcore Art Book Fair'],
+ [null,'Sep','US','New York','NY Art Book Fair'],
+ [null,'Sep','DE','Hamburg','Indiecon'],
+ [null,'Sep','DE','Düsseldorf','Between Books'],
+ [null,'Sep','GB','London','GLUE Book Fair'],
+ [null,'Sep','NL','Amsterdam','Dear books,'],
+ [null,'Sep','GR','Athens','Athens Art Book Fair'],
+ [6,'Oct','DE','Frankfurt','Frankfurter Buchmesse'],
+ [7,'Oct','DE','Frankfurt','Frankfurter Buchmesse'],
+ [8,'Oct','DE','Frankfurt','Frankfurter Buchmesse'],
+ [9,'Oct','DE','Frankfurt','Frankfurter Buchmesse'],
+ [10,'Oct','DE','Frankfurt','Frankfurter Buchmesse'],
+ [null,'Oct','AT','Vienna','Vienna Art Book Fair'],
+ [null,'Oct','FR','Paris','Offprint Paris'],
+ [null,'Oct','ES','Barcelona','ArtsLibris Barcelona'],
+ [null,'Oct','SG','Singapore','Singapore Art Book Fair'],
+ [null,'Nov','SCO','Edinburgh','Edinburgh Zine Fair'],
+ [null,'Nov','KR','Seoul','Unlimited Edition'],
+ [null,'Nov','BR','São Paulo','Miolo(s)'],
+ [null,'Nov','TW','Taipei','Taipei Art Book Fair'],
+ [null,'Nov','CH','Zurich','Volumes'],
+ [null,'Nov','CA','Toronto','Prototype'],
+ [null,'Nov','NL','Amsterdam','DRUK'],
+ [null,'Nov','NO','Oslo','Kunstbok Oslo'],
+ [null,'Nov','US','Chicago','Staple + Stitch'],
+ [null,'Dec','TH','Bangkok','Bangkok Art Book Fair'],
+ [null,'Dec','EG','Cairo','Cairo Art Book Fair']
+];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=(d,m)=>new Date(Y,MO.indexOf(m),d);
+const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const days=x=>Math.round((x-today)/864e5);
+
+/* group consecutive lines of the same fair into one run, for the cover */
+const MOL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const R=E.map(([d,m,cc,c,n],i)=>({i,d,m,cc,c,n,tbc:d==null,t:d==null?new Date(Y,MO.indexOf(m),1):dt(d,m),e:d==null?new Date(Y,MO.indexOf(m)+1,0):dt(d,m)}));
+R.forEach((r,i)=>{const p=R[i-1];r.run=!r.tbc&&p&&!p.tbc&&p.n===r.n&&p.c===r.c&&(r.t-p.t)/864e5<=1?p.run:{a:r.t,b:r.e,n:r.n,c:r.c,cc:r.cc,tbc:r.tbc,m:r.m};if(!r.tbc)r.run.b=r.t});
+/* each run of consecutive days of a fair becomes one row */
+R.forEach(r=>{r.run.days=r.run.days||[];if(!r.tbc)r.run.days.push(r.d)});
+const next=R.find(r=>!r.tbc&&r.t>=today)||R.find(r=>r.e>=today);
+
+const list=document.getElementById('list');
+let html='',prev='',pr=null;
+for(const r of R){
+  if(prev&&r.m!==prev)html+='<li class="gap" aria-hidden="true"></li>';
+  prev=r.m;
+  const same=pr&&pr.run===r.run&&pr.m===r.m&&!r.tbc;pr=r;if(same)continue;
+  const dTxt=r.tbc?'—':r.run.days.join(', '),wTxt=r.tbc?'TBC':(r.run.days.length>1?WD[r.run.a.getDay()]+'–'+WD[r.run.b.getDay()]:WD[r.t.getDay()]);
+  const cls=[same?'same':'',r.e<today?'past':'',next&&r.run===next.run&&r===R.find(x=>x.run===next.run)?'nx':''].join(' ').trim();
+  html+='<li tabindex="0" data-i="'+r.i+'" class="'+cls+'"><span class="s dd">'+dTxt+'</span><span class="s">'+esc(r.m)+'</span><span class="s wd">'+wTxt+'</span><span class="f" aria-label="'+esc(CN[r.cc]||r.cc)+'">'+(F[r.cc]||esc(r.cc))+'</span><span class="s">'+esc(r.c)+'</span><span class="s">'+esc(r.n)+'</span></li>';
+}
+list.innerHTML=html;
+
+/* the right page: cover of the fair you point at */
+const $=id=>document.getElementById(id);
+const fd=x=>WD[x.getDay()]+' '+x.getDate()+' '+MO[x.getMonth()];
+const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_/';
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function scramble(el,fin,delay,dur){
+  if(still){el.textContent=fin;return}
+  let t0=null;const tok={};el._tok=tok;
+  const step=ts=>{if(el._tok!==tok)return;if(t0===null)t0=ts;const p=(ts-t0-delay)/dur;
+    if(p<0){requestAnimationFrame(step);return}
+    const n=Math.floor(Math.min(1,p)*fin.length);
+    el.textContent=fin.slice(0,n)+[...fin.slice(n)].map(c=>c===' '?' ':CH[Math.random()*CH.length|0]).join('');
+    if(p<1)requestAnimationFrame(step);else el.textContent=fin};
+  requestAnimationFrame(step);
+}
+const INFO={"Tokyo Art Book Fair": {"a": "Japan's first fair devoted to art publications, running since 2009. Independent publishers, galleries and artists fill the Museum of Contemporary Art Tokyo over two weekends, with a guest country every edition.", "w": "https://tokyoartbookfair.com", "ig": "tokyoartbookfair"}, "Index Art Book Fair": {"a": "Mexico's first art book fair for independent publishers, founded in 2014. Now based at kurimanzutto in Mexico City, with a zine section called ZINDEX.", "w": "https://indexartbookfair.com", "ig": null}, "Tropic Bound": {"a": "A biennial fair for handmade artists' books, launched in Miami in 2023. The 2027 edition moves to the University of Miami campus in Coral Gables, with over 140 exhibitors.", "w": "https://tropicboundfair.org", "ig": null}, "ArtsLibris ARCOmadrid": {"a": "International fair of artists' books, photobooks and self-publishing, set inside the ARCOmadrid contemporary art fair.", "w": "https://artslibris.cat", "ig": null}, "It's a Book": {"a": "Independent publishing fair and symposium at the Academy of Fine Arts Leipzig (HGB), held in the same weeks as the Leipzig Book Fair.", "w": "https://itsabook.de", "ig": null}, "LA Art Book Fair": {"a": "Printed Matter's West Coast fair, running since 2013. In 2027 it moves to the Marciano Art Foundation at a smaller scale, with around 150 exhibitors.", "w": "https://printedmatterartbookfairs.org", "ig": null}, "Bergen Art Book Fair": {"a": "Scandinavia's main art book and self-publishing festival, organised by Pamflett at Bergen Kunsthall since 2013. Tables are free for exhibitors.", "w": "https://bergenartbookfair.no", "ig": "bergenartbookfair"}, "Milwaukee Zine Fest": {"a": "One of the Midwest's longest-running zine fests, started in 2008, with over a hundred zinesters at Milwaukee's Central Library.", "w": "https://milwaukeezinefest.com", "ig": null}, "Libros Mutantes": {"a": "Madrid's art book fair at La Casa Encendida, run by a Spanish project on publishing and the visual arts. Over a hundred publishers, plus talks, workshops and live music.", "w": "https://librosmutantes.com", "ig": null}, "Offprint London": {"a": "Fair for independent and experimental publishers in art, architecture, design and visual culture, produced by LUMA Arles.", "w": "https://www.offprint.org", "ig": null}, "Melbourne Art Book Fair": {"a": "Presented by the National Gallery of Victoria since 2015 as part of Melbourne Design Week, with a stallholder fair in the NGV Great Hall.", "w": "https://artbookfair.melbourne", "ig": null}, "ArtsLibris ARCOlisboa": {"a": "The Lisbon edition of ArtsLibris, the fair of artists' books, photobooks and self-publishing, held within ARCOlisboa.", "w": "https://artslibris.cat", "ig": null}, "Seattle Art Book Fair": {"a": "A free festival of independent publishing, book design and artists' books, founded by designers Jayme Yen and Tom Eykemans.", "w": "https://www.seattleartbookfair.org", "ig": null}, "border_less Artbook Days": {"a": "Istanbul fair for art publishing and artists' books, founded in 2019 by the online platform border_less.", "w": "https://www.border-l-e-s-s.com", "ig": null}, "Fanzineist Vienna": {"a": "A non-profit art book and zine fair at the Semperdepot of the Academy of Fine Arts Vienna, with exhibitors from dozens of countries.", "w": null, "ig": null}, "Paris Ass Book Fair": {"a": "A queer fair for alternative publishing and counter-cultures, held at the Palais de Tokyo.", "w": "https://parisassbookfair.fr", "ig": null}, "Miss Read": {"a": "Berlin's art book fair and festival, founded in 2009 and one of the largest in Europe, with talks, launches and workshops around it.", "w": "https://missread.com", "ig": null}, "I Never Read": {"a": "Basel's art book fair during Art Basel week, with around a hundred exhibitors and a radio programme of talks, readings and music.", "w": "https://ineverread.com", "ig": "ineverreadartbookfairbasel"}, "SF Art Book Fair": {"a": "Presented by Minnesota Street Project Foundation since 2016, gathering around 160 independent publishers from around the world.", "w": "https://sfartbookfair.com", "ig": null}, "Hardcore Art Book Fair": {"a": "Mexico City fair organised by Can Can Press at LagoAlgo in Chapultepec park, built on the idea that publishing is a radical act.", "w": null, "ig": null}, "NY Art Book Fair": {"a": "Printed Matter's flagship fair, launched in 2006 and the reference event for artists' books, catalogues and zines, at MoMA PS1.", "w": "https://printedmatterartbookfairs.org", "ig": null}, "Indiecon": {"a": "Hamburg festival for independent magazines, zines and books, with a conference and a fair in the old rail halls of the Oberhafen.", "w": "https://indiecon-festival.com", "ig": null}, "Between Books": {"a": "Art book fair at Kunsthalle Düsseldorf, with around ninety independent publishers, collectives and zine makers.", "w": null, "ig": null}, "GLUE Book Fair": {"a": "Independent book fair at the ICA in London.", "w": "https://www.ica.art/glue-2026", "ig": null}, "Dear books,": {"a": "A new Amsterdam art book fair, launched in 2026 inside UNFAIR at the Gashouder, with fifty independent publishers and bookmakers.", "w": "https://unfair.nl/dearbooks/", "ig": null}, "Athens Art Book Fair": {"a": "Artist-run fair for artists' publications and experimental print, founded in 2019 by Margarita Athanasiou and Michalis Pichler.", "w": null, "ig": null}, "Frankfurter Buchmesse": {"a": "The world's largest trade fair for the publishing industry. Not an art book fair, but where rights and distribution deals happen.", "w": "https://www.buchmesse.de/en", "ig": null}, "Vienna Art Book Fair": {"a": "Fair for artists' books and independent publishing, organised by Das Kunstbuch at the University of Applied Arts Vienna.", "w": "https://www.viennaartbookfair.com", "ig": null}, "Offprint Paris": {"a": "The Paris edition of Offprint, at Césure, for independent and experimental publishers in art, design and the humanities.", "w": "https://www.offprint.org", "ig": null}, "ArtsLibris Barcelona": {"a": "Barcelona's international fair of contemporary editions and artists' books, held at MACBA since 2010.", "w": "https://artslibris.cat", "ig": null}, "Singapore Art Book Fair": {"a": "Southeast Asia's first contemporary art book and zine fair, organised by Thing Books since 2013.", "w": null, "ig": null}, "Edinburgh Zine Fair": {"a": "Zine fair run by Typewronger Books, a bookshop in Leith, for zine makers, small presses and self-publishers.", "w": "https://www.edinburghzinefair.com", "ig": null}, "Unlimited Edition": {"a": "Korea's largest independent publishing and art book fair, co-hosted by the Seoul Museum of Art and the bookshop Your-Mind since 2009.", "w": "https://unlimited-edition.org", "ig": null}, "Miolo(s)": {"a": "One of Brazil's main independent publishing fairs, produced by Lote 42 at São Paulo's Mário de Andrade Library since 2014.", "w": null, "ig": null}, "Taipei Art Book Fair": {"a": "Taipei's art book fair, known locally as 草率季, held every autumn.", "w": null, "ig": null}, "Volumes": {"a": "Zurich's art publishing days for zines and art books, from local and international independent publishers.", "w": "https://www.volumeszurich.ch", "ig": null}, "Prototype": {"a": "A Toronto arts publishing assembly by Critical Distance, with an art book market and a symposium.", "w": "https://criticaldistance.ca", "ig": null}, "DRUK": {"a": "Annual art book fair at Paradiso in Amsterdam, for independent Dutch art and design publishers.", "w": null, "ig": null}, "Kunstbok Oslo": {"a": "Art book fair in Oslo.", "w": null, "ig": null}, "Staple + Stitch": {"a": "Art book and print fair in Chicago.", "w": null, "ig": null}, "Bangkok Art Book Fair": {"a": "Founded in 2017 by STUDIO150 and Bangkok CityCity Gallery, with recent editions at the Bangkok Art and Culture Centre.", "w": "https://www.bangkokartbookfair.info", "ig": null}, "Cairo Art Book Fair": {"a": "Art book fair in Cairo, Egypt.", "w": null, "ig": null}};
+let shown=null;
+list.querySelectorAll('li[data-i]').forEach(li=>{const r=R[+li.dataset.i],w=(INFO[r.n]||{}).w;if(w&&w.indexOf('https://')===0){const l=document.createElement('a');l.className='rl';l.href=w;l.target='_blank';l.rel='noopener';l.textContent='Website';l.addEventListener('click',e=>e.stopPropagation());li.append(l)}});
+const PAL=[['#ff48b0','#1a1a1a'],['#ffe800','#1a1a1a'],['#ff6c2f','#1a1a1a'],['#82d8d5','#1a1a1a'],['#ffb511','#1a1a1a'],['#e3ed55','#1a1a1a']];
+let CUR=PAL,ready=false;
+const draw3=pool=>{const p=pool.slice(),o=[];for(let k=0;k<3;k++){if(!p.length)p.push(...pool);o.push(p.splice(Math.random()*p.length|0,1)[0])}return o};
+function paint(cc){CUR=PAL;document.querySelectorAll('.sep').forEach(e=>{e.className='sep s'+(1+Math.random()*3|0);e.style.setProperty('--c',CUR[Math.random()*CUR.length|0][0])});const cols=draw3(CUR),sh=['p1','p2','p3'].sort(()=>Math.random()-.5);['pvWhere','pvWhen','pvCd'].forEach((id,i)=>{$(id).className='pill '+sh[i];$(id).style.setProperty('--c',cols[i][0]);$(id).style.setProperty('--t',cols[i][1])});}
+function cover(r,isNext){
+  if(!r){$('pvName').textContent='See you next year';['pvWhere','pvWhen','pvCd'].forEach(x=>$(x).textContent='');return}
+  const run=r.run,key=run.n+run.a+(isNext?'n':'');
+  if(shown===key)return;shown=key;
+  const n=days(run.a),end=days(run.b);
+  scramble($('pvName'),run.n,0,260);
+  const inf=INFO[run.n]||{};$('pvTxt').textContent=inf.a||'';
+  const L=[];if(inf.w)L.push(['Website',inf.w]);if(inf.ig)L.push(['Instagram','https://www.instagram.com/'+inf.ig+'/']);L.push(['Map','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(run.n+', '+run.c)]);
+  $('pvLinks').innerHTML=L.map(([t,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>').join('<i class="sep"></i>');
+  paint(run.cc);
+  $('pvWhere').textContent=run.c+', '+(CN[run.cc]||run.cc);
+  $('pvWhen').textContent=run.tbc?MOL[MO.indexOf(run.m)]+' '+Y+', date tbc':(+run.a===+run.b?fd(run.a):fd(run.a)+' – '+fd(run.b))+' '+Y;
+  const place=run.c+', '+(CN[run.cc]||run.cc),ymd=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');
+  $('pvWhere').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place);
+  $('pvWhen').href=run.tbc?'https://www.google.com/search?q='+encodeURIComponent(run.n+' '+Y):'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(run.n)+'&dates='+ymd(run.a)+'/'+ymd(new Date(run.b.getFullYear(),run.b.getMonth(),run.b.getDate()+1))+'&location='+encodeURIComponent(place);
+  $('pvCd').textContent=run.tbc?(end<0?'past':'date to be announced'):n>1?'in '+n+' days':n===1?'tomorrow':n===0||end>=0?'happening now':Math.abs(end)+' days ago';
+}
+function pick(li){
+  if(!li||!li.dataset.i||li.classList.contains('on'))return;
+  list.querySelectorAll('li.on').forEach(x=>x.classList.remove('on'));
+  li.classList.add('on');cover(R[+li.dataset.i],false);
+}
+/* fixed reading line: the row under it is the selected one; the list scrolls past it */
+const wide=matchMedia('(min-width:821px)');
+const bandY=()=>stage.clientWidth/1440*94;
+const rows=()=>[...list.querySelectorAll('li[data-i]')];
+const goTo=(li,smooth)=>{if(!li)return;if(!wide.matches){pick(li);return}scrollTo({top:li.getBoundingClientRect().top+scrollY-bandY(),behavior:smooth?'smooth':'auto'})};
+let rq=0;
+function onScroll(){rq=0;if(!wide.matches)return;const y=bandY();let best=null,bd=1e9;for(const li of rows()){const r=li.getBoundingClientRect(),d=Math.abs(r.top-y);if(d<bd){bd=d;best=li}if(r.top>y+400)break}if(best)pick(best)}
+let lastScroll=0;
+addEventListener('scroll',()=>{lastScroll=performance.now();if(!rq)rq=requestAnimationFrame(onScroll)},{passive:true});
+list.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||performance.now()-lastScroll<250||(!e.movementX&&!e.movementY))return;pick(e.target.closest('li[data-i]'))});
+list.addEventListener('click',e=>goTo(e.target.closest('li[data-i]'),true));
+list.addEventListener('keydown',e=>{if(e.key==='Enter')goTo(e.target.closest('li[data-i]'),true)});
+
+/* rows print in, one after another, like a departures board */
+[...list.querySelectorAll('li[data-i]')].forEach((li,k)=>{
+  const delay=still?0:k*32;
+  setTimeout(()=>li.classList.add('in'),delay);
+  li.querySelectorAll('.s').forEach(s=>scramble(s,s.textContent,delay,340));
+});
+cover(next,true);
+requestAnimationFrame(()=>{const nl=list.querySelector('li.nx')||rows()[0];if(wide.matches&&nl){goTo(nl,false);onScroll()}});
+
+/* floating balls: drift, bounce off the right page's edges and each other, flee the mouse, drag and throw */
+const stage=document.querySelector('.stage');
+const mob=matchMedia('(max-width:820px)');
+const B=[...document.querySelectorAll('.ball')].map((el,k)=>({el,R:[108,48,72][k],k,x:0,y:0,vx:0,vy:0,a:Math.random()*360,s:(Math.random()<.5?-1:1)*(14+Math.random()*22),w:0}));
+const start=[[300,130],[640,50],[500,80]];
+let u=1,W=0,H=0,L=0,active=false,placed=false;
+const ms={x:-1e4,y:-1e4,vx:0,vy:0,t:0};
+let drag=null;
+const pick2=()=>{const pool=CUR.slice();if(pool.length<2)pool.push(...PAL);return[pool.splice(Math.random()*pool.length|0,1)[0],pool.splice(Math.random()*pool.length|0,1)[0]]};
+const inv=h=>'#'+(0xffffff^parseInt(h.slice(1),16)).toString(16).padStart(6,'0');
+function tint(b,[c,t]){c=inv(c);t=inv(t);b.el.style.setProperty('--c',c);b.el.style.setProperty('--t',t)}
+function retint(){const o=draw3(CUR);B.forEach((b,k)=>tint(b,o[k]))}
+let lastTint=0;
+function recolor(){}
+ready=true;retint();
+function measure(){
+  W=document.documentElement.clientWidth;H=innerHeight;u=stage.clientWidth/1440;L=0;
+  const was=active;active=!mob.matches&&!still;
+  if(!active){B.forEach(b=>b.el.style.transform='');return}
+  B.forEach((b,k)=>{const r=b.R*u;
+    if(!placed){b.w=b.s;b.x=start[k][0]*u;b.y=start[k][1]*u;b.vx=(Math.random()-.5)*60*u;b.vy=0}
+    b.x=Math.min(Math.max(b.x,L+r),W-r);b.y=Math.min(Math.max(b.y,r),H-r)});
+  placed=true;
+  if(!was)requestAnimationFrame(tick);
+}
+let last=0;
+function tick(ts){
+  if(!active){last=0;return}
+  const dt=last?Math.min((ts-last)/1000,.033):.016;last=ts;
+  const g=55*u,reach=36*u,msp=Math.hypot(ms.vx,ms.vy),cap=1400*u;
+  for(const b of B){
+    const r=b.R*u;
+    if(b===drag){b.vx=b.dvx;b.vy=b.dvy;b.a=(b.a+b.w*dt)%360;continue}
+    const dx=b.x-ms.x,dy=b.y-ms.y,d=Math.hypot(dx,dy)||1,zone=r+reach;
+    if(b.k===0&&d<zone&&msp>20*u){const f=1-d/zone;
+      b.vx+=ms.vx*.22*f+dx/d*msp*.12*f;b.vy+=ms.vy*.22*f+dy/d*msp*.12*f;
+      b.w+=(dx*ms.vy-dy*ms.vx)/(r*r)*14*f}
+    const sp=Math.hypot(b.vx,b.vy);if(sp>cap){b.vx*=cap/sp;b.vy*=cap/sp}
+    b.vy+=g*dt;
+    b.vx-=b.vx*.18*dt;b.vy-=b.vy*.18*dt;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.x<L+r){b.x=L+r;b.vx=Math.abs(b.vx)*.9}
+    if(b.x>W-r){b.x=W-r;b.vx=-Math.abs(b.vx)*.9}
+    if(b.y<r){b.y=r;b.vy=Math.abs(b.vy)*.9}
+    const floor=b.y>=H-r-.5;
+    if(b.y>H-r){b.y=H-r;b.vy=Math.abs(b.vy)>18*u?-Math.abs(b.vy)*.68:0}
+    if(floor){b.vx-=b.vx*1.1*dt;b.w=b.vx/r*57.3}else{b.w-=b.w*.4*dt}
+    b.a=(b.a+b.w*dt)%360;
+  }
+  for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){
+    const a=B[i],c=B[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1,min=(a.R+c.R)*u;
+    if(d<min){const nx=dx/d,ny=dy/d,ma=a===drag?1e9:a.R*a.R,mc=c===drag?1e9:c.R*c.R,o=min-d;
+      a.x-=nx*o*mc/(ma+mc);a.y-=ny*o*mc/(ma+mc);c.x+=nx*o*ma/(ma+mc);c.y+=ny*o*ma/(ma+mc);
+      const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;
+      if(rv<0){const imp=-1.53*rv/(1/ma+1/mc);a.vx-=imp/ma*nx;a.vy-=imp/ma*ny;c.vx+=imp/mc*nx;c.vy+=imp/mc*ny;
+        if(rv<-60*u)recolor(a,c)}}
+  }
+  for(const b of B){b.y=Math.min(b.y,H-b.R*u);b.el.style.transform='translate('+b.x.toFixed(1)+'px,'+b.y.toFixed(1)+'px) rotate('+b.a.toFixed(1)+'deg)'}
+  ms.vx*=.8;ms.vy*=.8;
+  requestAnimationFrame(tick);
+}
+const local=e=>({x:e.clientX,y:e.clientY});
+addEventListener('pointermove',e=>{
+  const p=local(e),t=e.timeStamp,dt=Math.max((t-ms.t)/1000,.008);
+  ms.vx=(p.x-ms.x)/dt;ms.vy=(p.y-ms.y)/dt;
+  if(Math.abs(ms.vx)>4000*u||Math.abs(ms.vy)>4000*u){ms.vx=ms.vy=0}
+  ms.x=p.x;ms.y=p.y;ms.t=t;
+  if(drag){drag.moved+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);
+    drag.dvx=(p.x-drag.ox-drag.x)/dt;drag.dvy=(p.y-drag.oy-drag.y)/dt;
+    const r=drag.R*u;drag.x=Math.min(Math.max(p.x-drag.ox,L+r),W-r);drag.y=Math.min(Math.max(p.y-drag.oy,r),H-r)}
+});
+document.documentElement.addEventListener('pointerleave',()=>{ms.x=ms.y=-1e4;ms.vx=ms.vy=0});
+B.forEach(b=>{
+  b.el.addEventListener('pointerdown',e=>{if(!active)return;const p=local(e);drag=b;b.moved=0;b.ox=p.x-b.x;b.oy=p.y-b.y;b.dvx=b.dvy=0;try{b.el.setPointerCapture(e.pointerId)}catch(_){}});
+  b.el.addEventListener('pointerup',()=>{if(drag===b){const m=1600*u,s=Math.hypot(b.dvx,b.dvy);if(s>m){b.dvx*=m/s;b.dvy*=m/s}b.vx=b.dvx;b.vy=b.dvy;b.wasDrag=b.moved>6;drag=null}});
+  b.el.addEventListener('click',e=>{if(b.wasDrag){e.preventDefault();b.wasDrag=false}});
+  b.el.addEventListener('dragstart',e=>e.preventDefault());
+});
+new ResizeObserver(measure).observe(stage);addEventListener('resize',measure);
+
+/* About overlay */
+const about=$('about');
+function openAbout(){track('about_opened');about.hidden=false;const n=about.querySelector('.in');n.style.animation='none';void n.offsetWidth;n.style.animation='';$('abX').focus()}
+function closeAbout(){about.hidden=true}
+B[1].el.addEventListener('click',e=>{if(e.defaultPrevented)return;e.preventDefault();openAbout()});
+about.addEventListener('click',e=>{if(!e.target.closest('a.mail'))closeAbout()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!about.hidden)closeAbout()});
+/* submit form: opens in the left half, saves to a review list */
+const sub=$('sub'),pv=$('pv'),subF=$('subF'),subB=$('subB'),subS=$('subS'),subM=$('subM');
+function openSub(){track('submit_opened');sub.hidden=false;const n=sub.querySelector('.in');n.style.animation='none';void n.offsetWidth;n.style.animation='';subM.textContent='';const sh=['p1','p2','p3'][Math.random()*3|0],c=PAL[Math.random()*PAL.length|0];subB.className='pill '+sh;subB.style.setProperty('--c',c[0]);subB.style.setProperty('--t',c[1]);setTimeout(()=>subF.querySelector('[name=name]').focus(),50)}
+function closeSub(){sub.hidden=true}
+$('subX').addEventListener('click',closeSub);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!sub.hidden)closeSub()});
+B[2].el.addEventListener('click',e=>{if(e.defaultPrevented)return;e.preventDefault();openSub()});
+list.addEventListener('click',()=>{if(!sub.hidden)closeSub()});
+const asText=v=>['Event: '+v.name,'Dates: '+v.start+(v.end&&v.end!==v.start?' to '+v.end:''),'Place: '+v.city+', '+v.country,v.map?'Venue: '+v.map:'',v.website?'Link: '+v.website:'',v.social?'Social: '+v.social:'',v.about?'About: '+v.about:'','Contact: '+v.contact].filter(Boolean).join('\n');
+function fallback(v,why){subM.textContent='';const p=document.createElement('p');p.textContent=why+' Copy the details below and e-mail them to hello@lagosta.press.';const ml=document.createElement('a');ml.href='mailto:hello@lagosta.press?subject='+encodeURIComponent('Fair submission: '+v.name)+'&body='+encodeURIComponent(asText(v));ml.textContent='Open in e-mail';ml.style.marginLeft='14px';const pre=document.createElement('pre');pre.textContent=asText(v);const b=document.createElement('button');b.type='button';b.className='pill p1';b.textContent='Copy';b.style.border='0';b.style.cursor='pointer';b.onclick=()=>navigator.clipboard.writeText(pre.textContent).then(()=>b.textContent='Copied',()=>b.textContent='Select and copy');subM.append(p,pre,b,ml)}
+subF.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=Object.fromEntries([...new FormData(subF)].map(([k,x])=>[k,String(x).trim()]));
+  const miss=['name','start','city','country','contact'].filter(k=>!v[k]);
+  if(miss.length){subS.textContent='Please fill in: '+miss.join(', ').replace('start','first day');subF.querySelector('[name='+miss[0]+']').focus();return}
+  if(v.end&&v.end<v.start){subS.textContent='The last day is before the first day.';return}
+  subB.disabled=true;subS.textContent='Sending…';
+  try{
+    if(!SHEET_URL||SHEET_URL.indexOf('https://')!==0)throw new Error('not configured');
+    await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...v,created:new Date().toISOString(),page:location.href})});
+    track('submit_sent',{fair:v.name,city:v.city});subF.reset();subS.textContent='';subM.textContent='Thank you! We received it and will add it to the calendar after a review.';
+  }catch(err){subS.textContent='';fallback(v,'We could not send it from here.')}
+  finally{subB.disabled=false}
+});
+
+mob.addEventListener('change',measure);
+
+$('mhA').addEventListener('click',e=>{e.preventDefault();openAbout()});
+$('mhS').addEventListener('click',e=>{e.preventDefault();openSub()});
+}
+</script>
+</body>
+</html>
