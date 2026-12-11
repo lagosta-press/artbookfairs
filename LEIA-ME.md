@@ -40,7 +40,7 @@ Enquanto a URL não estiver colada, o formulário continua funcionando no modo "
 1. Namecheap → Domain List → lagosta.press → **Advanced DNS**.
 2. Adicione um registro:
    - Type: **CNAME Record**
-   - Host: **artbookfairs**
+   - Host: **artbookfairdatabase**
    - Value: **SEU-USUARIO.github.io** (o seu usuário ou organização do GitHub, com ponto no final se o painel pedir)
    - TTL: Automatic
 3. Espere alguns minutos (às vezes até umas horas). Volte em **Settings → Pages** e marque **Enforce HTTPS** quando a opção liberar.
