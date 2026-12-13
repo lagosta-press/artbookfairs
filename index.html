@@ -427,7 +427,7 @@ for(const r of R){
   prev=r.m;
   const same=pr&&pr.run===r.run&&pr.m===r.m&&!r.tbc;pr=r;if(same)continue;
   const dTxt=r.tbc?'—':r.run.days.join(', '),wTxt=r.tbc?'TBC':(r.run.days.length>1?WD[r.run.a.getDay()]+'–'+WD[r.run.b.getDay()]:WD[r.t.getDay()]);
-  const cls=[same?'same':'',r.e<today?'past':'',next&&r.run===next.run&&r===R.find(x=>x.run===next.run)?'nx':''].join(' ').trim();
+  const cls=[r.tbc?'tbc':'',same?'same':'',r.e<today?'past':'',next&&r.run===next.run&&r===R.find(x=>x.run===next.run)?'nx':''].join(' ').trim();
   html+='<li tabindex="0" data-i="'+r.i+'" class="'+cls+'"><span class="s dd">'+dTxt+'</span><span class="s">'+esc(r.m)+'</span><span class="s wd">'+wTxt+'</span><span class="f" aria-label="'+esc(CN[r.cc]||r.cc)+'">'+(F[r.cc]||esc(r.cc))+'</span><span class="s">'+esc(r.c)+'</span><span class="s">'+esc(r.n)+'</span></li>';
 }
 list.innerHTML=html;
@@ -616,5 +616,9 @@ $('mhA').addEventListener('click',e=>{e.preventDefault();openAbout()});
 $('mhS').addEventListener('click',e=>{e.preventDefault();openSub()});
 }
 </script>
+<style>
+/* fairs without dates yet: faded rows, selected one included */
+.list li.in.tbc{opacity:.3}
+</style>
 </body>
 </html>
