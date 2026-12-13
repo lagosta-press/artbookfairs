@@ -415,7 +415,9 @@ const days=x=>Math.round((x-today)/864e5);
 /* group consecutive lines of the same fair into one run, for the cover */
 const MOL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const R=E.map(([d,m,cc,c,n],i)=>({i,d,m,cc,c,n,tbc:d==null,t:d==null?new Date(Y,MO.indexOf(m),1):dt(d,m),e:d==null?new Date(Y,MO.indexOf(m)+1,0):dt(d,m)}));
-R.forEach((r,i)=>{const p=R[i-1];r.run=!r.tbc&&p&&!p.tbc&&p.n===r.n&&p.c===r.c&&(r.t-p.t)/864e5<=1?p.run:{a:r.t,b:r.e,n:r.n,c:r.c,cc:r.cc,tbc:r.tbc,m:r.m};if(!r.tbc)r.run.b=r.t});
+/* a fair's days join one run while they are consecutive, even with other fairs' lines between them in E; a day without the fair starts a new run */
+const LAST={};
+R.forEach(r=>{const k=r.n+'|'+r.c,p=LAST[k],g=p?(r.t-p.t)/864e5:-1;r.run=!r.tbc&&p&&g>=0&&g<=1?p.run:{a:r.t,b:r.e,n:r.n,c:r.c,cc:r.cc,tbc:r.tbc,m:r.m,first:r};if(!r.tbc){r.run.b=r.t;LAST[k]=r}});
 /* each run of consecutive days of a fair becomes one row */
 R.forEach(r=>{r.run.days=r.run.days||[];if(!r.tbc)r.run.days.push(r.d)});
 const next=R.find(r=>!r.tbc&&r.t>=today)||R.find(r=>r.e>=today);
@@ -423,9 +425,9 @@ const next=R.find(r=>!r.tbc&&r.t>=today)||R.find(r=>r.e>=today);
 const list=document.getElementById('list');
 let html='',prev='',pr=null;
 for(const r of R){
+  const same=r.run.first!==r;if(same)continue;
   if(prev&&r.m!==prev)html+='<li class="gap" aria-hidden="true"></li>';
-  prev=r.m;
-  const same=pr&&pr.run===r.run&&pr.m===r.m&&!r.tbc;pr=r;if(same)continue;
+  prev=r.m;pr=r;
   const dTxt=r.tbc?'—':r.run.days.join(', '),wTxt=r.tbc?'TBC':(r.run.days.length>1?WD[r.run.a.getDay()]+'–'+WD[r.run.b.getDay()]:WD[r.t.getDay()]);
   const cls=[r.tbc?'tbc':'',same?'same':'',r.e<today?'past':'',next&&r.run===next.run&&r===R.find(x=>x.run===next.run)?'nx':''].join(' ').trim();
   html+='<li tabindex="0" data-i="'+r.i+'" class="'+cls+'"><span class="s dd">'+dTxt+'</span><span class="s">'+esc(r.m)+'</span><span class="s wd">'+wTxt+'</span><span class="f" aria-label="'+esc(CN[r.cc]||r.cc)+'">'+(F[r.cc]||esc(r.cc))+'</span><span class="s">'+esc(r.c)+'</span><span class="s">'+esc(r.n)+'</span></li>';
