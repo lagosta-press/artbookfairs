@@ -421,6 +421,8 @@ const E=[
  [null,'Dec','FR','Marseille','Trafic'],
  [null,'Dec','US','New York','Press Play']
 ];
+/* within each month: fairs with dates first, in calendar order; fairs without dates after them */
+E.sort((a,b)=>MO.indexOf(a[1])-MO.indexOf(b[1])||(a[0]??99)-(b[0]??99));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dt=(d,m)=>new Date(Y,MO.indexOf(m),d);
 const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
