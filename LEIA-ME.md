@@ -63,3 +63,16 @@ O que aparece no PostHog (filtre por **$host = artbookfairdatabase.lagosta.press
 Roda **sem cookies** e **sem gravação de sessão**, então não precisa de banner de consentimento. O lado ruim: a mesma pessoa voltando outro dia conta como visitante novo.
 
 Para o lagosta.press principal, use o arquivo `posthog-lagosta-press.html` (mesmo projeto, mesmas regras).
+
+## 6. Google (páginas das feiras)
+
+O `build.js` lê as listas `E` e `INFO` do `index.html` e gera o que o Google lê:
+- a lista de feiras escrita no próprio HTML
+- uma página por feira, em `fairs/nome-da-feira/`: o próprio site, já aberto naquela feira
+- `sitemap.xml` e `robots.txt`
+
+**Depois de qualquer mudança nas feiras, rode `node build.js` e suba tudo junto.** Sem isso, o calendário atualiza e as páginas das feiras ficam com a data velha. Não edite nada dentro de `fairs/` à mão: é refeito a cada vez.
+
+O endereço da página vem do nome da feira. Se mudar o nome, o endereço muda e os links antigos param de funcionar.
+
+Para ver antes de publicar: `node build.js --preview pasta`.
